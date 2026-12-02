@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Heart, Palette, Globe, Shield, Layout, Mic, Archive, TrendingUp, Users, Folder, Image, Gift } from 'lucide-react'
+import RippleTank from '../components/ripple-tank.tsx'
 
 // Home page - hero section with services, approach, testimonials, and scroll indicator
 // Key fix: SVG stroke attributes (strokeWidth, strokeLinecap, strokeLinejoin)
@@ -20,22 +21,31 @@ const Home: React.FC = () => {
 
       {/* Hero section */}
       <div className="relative z-10 min-h-screen flex items-center justify-center overflow-hidden md:pt-20 lg:pt-32">
-        <div className="max-w-6xl mx-auto text-center px-4">
+        <RippleTank
+          colors={["#05070b", "#0f1724", "#2a3a52", "#cfe0ff"]}
+          light={false}
+          rain={false}
+          reduced={false}  // Always enable pointer interactions, override OS reduce-motion
+          className="absolute inset-0 z-[-1]"
+        />
+        <div className="relative z-10 max-w-6xl mx-auto text-center px-4">
           <div className="inline-block mb-8">
             <span className="tag-primary uppercase text-sm tracking-wider mb-6">
               Creative Studio for Brand Strategy &amp; Digital Creation
             </span>
           </div>
 
-          <h1 className="display-1 font-display font-black text-[color:var(--color-primary)] leading-tight tracking-tight mb-6">
-            Brand Strategy<br />
-            &amp; Digital Creation
+          <h1 className="display-1 font-display font-black text-white leading-tight tracking-tight mb-6">
+            Brand Strategy<br />&amp; Digital Creation
           </h1>
 
-          <p className="body-text text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-            We craft distinctive brand identities and digital experiences for forward-thinking companies. From visual strategy to interactive products, we blend creativity with purpose, turning stories into memorable brand experiences.
+          <p className="text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed text-white/70">
+            We craft distinctive brand identities...
           </p>
 
+          <div className="hero-cta flex flex-col sm:flex-row gap-4 justify-center max-w-2xl mx-auto">
+          
+          </div>
           <div className="hero-cta flex flex-col sm:flex-row gap-4 justify-center max-w-2xl mx-auto">
             <Link
               to="/design"
@@ -163,13 +173,14 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      /* Scroll indicator */
+      {/* Scroll indicator */
       // Shows a "Scroll" arrow at the bottom of the home page
       // SVG uses strokeWidth/strokeLinecap/strokeLinejoin (camelCase) instead of
       // lowercase HTML attributes to avoid React DOM errors:
       // "Invalid DOM property stroke-width. Did you mean strokeWidth?"
       // "Invalid DOM property stroke-linecap. Did you mean strokeLinecap?"
       // "Invalid DOM property stroke-linejoin. Did you mean strokeLinejoin?"
+      }
       <div
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center text-[color:var(--color-text-muted)] text-sm opacity-50 transition-opacity hover:opacity-70"
         aria-label="Scroll down"

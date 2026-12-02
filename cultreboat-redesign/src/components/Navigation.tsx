@@ -35,13 +35,13 @@ const Navigation: React.FC = () => {
             <Link to="/design">Design</Link>
           </li>
           <li>
-            <Link href="mailto:contact@cultreboat.com">
+            <Link to="mailto:contact@cultreboat.com">
               contact@cultreboat.com
             </Link>
           </li>
         </ul>
 
-        // ==========================================
+        {// ==========================================
 // Social Media Icons
 // ==========================================
 // Purpose: Links to Cultre Boat's social profiles
@@ -50,6 +50,7 @@ const Navigation: React.FC = () => {
 // "Invalid DOM property stroke-width. Did you mean strokeWidth?"
 // "Invalid DOM property stroke-linecap. Did you mean strokeLinecap?"
 // "Invalid DOM property stroke-linejoin. Did you mean strokeLinejoin?"
+        }
 <ul className="navbar-social">
           <li>
             <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
