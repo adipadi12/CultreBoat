@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, X } from 'lucide-react'
 import kalki from '../assets/work/kalki-fashion.webp'
 import gur from '../assets/work/gur-organics.webp'
@@ -13,7 +12,7 @@ import exhibitionDetails from '../assets/work/exhibition-details.webp'
 import editorial from '../assets/work/editorial-layouts.webp'
 import printDetails from '../assets/work/print-details.webp'
 
-gsap.registerPlugin(ScrollTrigger)
+import { revealText } from './usePageMotion'
 
 type Project = {
   title: string
@@ -105,6 +104,11 @@ export default function ProjectGallery({ featured = false }: { featured?: boolea
           ...finish, immediateRender: false,
           scrollTrigger: { trigger: card, start: 'top 94%', once: true },
         })
+      }
+      for (const caption of gallery.querySelectorAll<HTMLElement>('.project-caption')) {
+        if (caption.getBoundingClientRect().top >= window.innerHeight) {
+          revealText(caption, '.project-title, .project-category')
+        }
       }
       if (visible.length) gsap.fromTo(visible, start, { ...finish, stagger: 0.08 })
     })

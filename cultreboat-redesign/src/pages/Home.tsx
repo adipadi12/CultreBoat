@@ -52,8 +52,8 @@ export default function Home() {
       </section>
       <section className="work-section section-pad light-water" id="selected-work">
         <div className="shell">
-          <div className="section-heading" data-reveal>
-            <div><p className="eyebrow"><span className="signal" /> The portfolio</p><h2>Selected <em>work.</em></h2></div>
+          <div className="section-heading">
+            <div data-reveal><p className="eyebrow" data-reveal-text><span className="signal" /> The portfolio</p><h2 data-reveal-text>Selected <em>work.</em></h2></div>
             <Link className="pill pill-outline" to="/design">View all work <ArrowUpRight size={19} /></Link>
           </div>
           {/* Featured mode uses the first four projects from the shared gallery. */}
@@ -62,12 +62,12 @@ export default function Home() {
       </section>
       <section className="services-section section-pad" id="services">
         <div className="shell services-inner">
-          <div data-reveal><p className="eyebrow"><span className="signal" /> Our services</p><h2>What we <em>do.</em></h2></div>
+          <div data-reveal><p className="eyebrow" data-reveal-text><span className="signal" /> Our services</p><h2 data-reveal-text>What we <em>do.</em></h2></div>
           <div className="service-list">
             {services.map((service) => (
               <article key={service.title} className="service" data-reveal>
-                <h3>{service.link ? <Link to={service.link}>{service.title} <ArrowUpRight size={20} /></Link> : service.title}</h3>
-                <p>{service.description}</p>
+                <h3 data-reveal-text>{service.link ? <Link to={service.link}>{service.title} <ArrowUpRight size={20} /></Link> : service.title}</h3>
+                <p data-reveal-text>{service.description}</p>
               </article>
             ))}
           </div>
@@ -88,9 +88,9 @@ export default function Home() {
             </div>
           </div>
           <div className="studio-copy" data-reveal>
-            <p className="eyebrow"><span className="signal" /> The studio</p>
-            <h2>Good stories <em>start here.</em></h2>
-            <p>We’re a New Delhi team of strategists, designers, writers and makers. We work closely with our clients to find the heart of their story and bring it to life across design, content and campaigns.</p>
+            <p className="eyebrow" data-reveal-text><span className="signal" /> The studio</p>
+            <h2 data-reveal-text>Good stories <em>start here.</em></h2>
+            <p data-reveal-text>We’re a New Delhi team of strategists, designers, writers and makers. We work closely with our clients to find the heart of their story and bring it to life across design, content and campaigns.</p>
             <a className="pill pill-outline" href="#contact">Meet us <ArrowUpRight size={19} /></a>
           </div>
         </div>

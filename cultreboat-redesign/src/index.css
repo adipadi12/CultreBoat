@@ -7,6 +7,13 @@
 }
 
 @font-face {
+  font-family: Rochette;
+  src: url('./assets/fonts/Rochette.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Instrument;
   src: url('./assets/fonts/instrument-italic-latin.woff2') format('woff2');
   font-style: italic;
@@ -29,6 +36,7 @@
   --gutter: clamp(19px, 5.2vw, 84px);
   --mono: ui-monospace, 'Courier New', monospace;
   --serif: Instrument, Georgia, serif;
+  --goodtext: Rochette, Arial, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -257,7 +265,7 @@ body:has(dialog[open]) { overflow: hidden; }
 
 /* Stack portfolio cards and tighten spacing on phones. */
 @media (max-width: 520px) {
-  .hero-location { display: none; }
+  .hero-location { display: none; font-style: var(--goodtext);}
   .hero-bottom { gap: 10px; font-size: 0.61rem; letter-spacing: 0.04em; }
   .hero-bottom a { gap: 4px; }
   .boat-orbit { width: min(77%, 310px); }

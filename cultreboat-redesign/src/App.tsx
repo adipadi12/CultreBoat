@@ -1,16 +1,18 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { ArrowUpRight, Sailboat } from 'lucide-react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import Navigation from './components/Navigation'
 import RippleTank from './components/ripple-tank'
+import { usePageMotion } from './components/usePageMotion'
 
 // Shared contact address and water colors for both pages. The palette runs from deep water to highlight.
 const email = 'sanya@cultreboat.com'
 const water: [string, string, string, string] = ['#1528a0', '#233bc2', '#5d74ee', '#b7c7ff']
 
-// The shared layout owns the navigation, persistent water canvas, and contact footer.
+// The shared layout owns the navigation, persistent water canvas and contact footer.
 export default function App() {
   const { pathname, hash } = useLocation()
+  const footer = useRef<HTMLElement>(null)
 
   // Set the document title and handle deep links such as /#studio after the route renders.
   useLayoutEffect(() => {
@@ -21,6 +23,7 @@ export default function App() {
       window.scrollTo(0, 0)
     }
   }, [pathname, hash])
+  usePageMotion(footer, pathname)
 
   return (
     <div className="site-layout">
@@ -31,12 +34,12 @@ export default function App() {
       {/* React Router renders Home or Design here. The skip link targets this element. */}
       <main id="main" tabIndex={-1}><Outlet /></main>
       {/* Update the contact copy and social URLs here. The header links to this section. */}
-      <footer id="contact" className="site-footer">
+      <footer id="contact" className="site-footer" ref={footer}>
         <div className="shell">
           <div className="footer-main">
-            <div>
-              <p className="eyebrow"><span className="signal" /> Get in touch</p>
-              <h2>Have a story <em>to tell?</em></h2>
+            <div data-reveal>
+              <p className="eyebrow" data-reveal-text><span className="signal" /> Get in touch</p>
+              <h2 data-reveal-text>Have a story <em>to tell?</em></h2>
             </div>
             <a className="pill pill-pink" href={`mailto:${email}`}>Start a conversation <ArrowUpRight size={20} /></a>
           </div>
