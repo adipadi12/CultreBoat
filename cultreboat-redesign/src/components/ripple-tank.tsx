@@ -67,7 +67,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-const RIPPLE_CONFIG = {
+const DESKTOP_RIPPLE_CONFIG = {
   damping: 0.975,
   waveSpeed: 0.3,
 
@@ -85,6 +85,18 @@ const RIPPLE_CONFIG = {
   rainRandomInterval: 500,
 
   initialStrength: 0.6,
+};
+
+const MOBILE_RIPPLE_CONFIG = {
+  ...DESKTOP_RIPPLE_CONFIG,
+  damping: 0.968,
+  clickRadius: 2.15,
+  clickStrength: 0.22,
+  rainStrength: 0.27,
+  rainRadius: 0.9,
+  rainInterval: 1000,
+  rainRandomInterval: 850,
+  initialStrength: 0.42,
 };
 
 const rgb = (hex: string) => {
@@ -111,6 +123,10 @@ export function RippleTank({
     if (!host) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const isReduced = () => reduced ?? motion.matches;
+    const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
+    const getConfig = () => mobile.matches ? MOBILE_RIPPLE_CONFIG : DESKTOP_RIPPLE_CONFIG;
+    const getTapConfig = (event: PointerEvent) =>
+      event.pointerType === "touch" ? MOBILE_RIPPLE_CONFIG : getConfig();
     const fallback = () => {
       const rings = new Set<HTMLElement>();
       const onTap = (event: PointerEvent) => {
@@ -119,13 +135,15 @@ export function RippleTank({
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         if (x < 0 || x > rect.width || y < 0 || y > rect.height) return;
+        const tap = getTapConfig(event);
+        const size = 45 * tap.clickRadius / DESKTOP_RIPPLE_CONFIG.clickRadius;
         const ring = document.createElement("span");
         ring.setAttribute("aria-hidden", "true");
-        ring.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:45px;height:45px;border:1px solid ${colors[3]};border-radius:50%;pointer-events:none`;
+        ring.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${size}px;border:1px solid ${colors[3]};border-radius:50%;pointer-events:none`;
         rings.add(ring);
         host.prepend(ring);
         ring.animate([
-          { transform: "translate(-50%, -50%) scale(.1)", opacity: 0.9 },
+          { transform: "translate(-50%, -50%) scale(.1)", opacity: tap.clickStrength },
           { transform: "translate(-50%, -50%) scale(6)", opacity: 0 },
         ], { duration: 950, easing: "ease-out" }).onfinish = () => {
           rings.delete(ring);
@@ -254,7 +272,7 @@ export function RippleTank({
     };
 
     // Verlet step of the wave equation with a 9-point Laplacian, which keeps rings round instead of square.
-    const step = () => {
+    const step = (waveSpeed: number, damping: number) => {
       for (let y = 1; y < H - 1; y++) {
         const row = y * W;
         for (let x = 1; x < W - 1; x++) {
@@ -267,7 +285,7 @@ export function RippleTank({
               cur[i + W + 1] -
               20 * cur[i]) /
             6;
-          prev[i] = (2 * cur[i] - prev[i] + RIPPLE_CONFIG.waveSpeed * lap) * RIPPLE_CONFIG.damping;
+          prev[i] = (2 * cur[i] - prev[i] + waveSpeed * lap) * damping;
         }
       }
       const t = prev;
@@ -307,20 +325,21 @@ export function RippleTank({
       raf = requestAnimationFrame(loop);
       if (now - lastFrame < (coarse ? 30 : 14)) return;
       lastFrame = now;
-      if (rain && now - lastRain > RIPPLE_CONFIG.rainInterval + Math.random() * RIPPLE_CONFIG.rainRandomInterval) {
+      const config = getConfig();
+      if (rain && now - lastRain > config.rainInterval + Math.random() * config.rainRandomInterval) {
         lastRain = now;
         drop(
           2 + Math.random() * (W - 4),
           2 + Math.random() * (H - 4),
-          RIPPLE_CONFIG.rainRadius,
-          RIPPLE_CONFIG.rainStrength,
+          config.rainRadius,
+          config.rainStrength,
         );
       }
       // A fixed step rate, so the waves travel at the same speed on any display.
       if (!lastStep) lastStep = now;
       let n = 0;
       while (now - lastStep > 8 && n < 5) {
-        step();
+        step(config.waveSpeed, config.damping);
         lastStep += 8;
         n++;
       }
@@ -355,12 +374,13 @@ export function RippleTank({
           dy = c.y - lastPtr.y,
           len = Math.hypot(dx, dy);
         const steps = Math.min(12, Math.ceil(len / 1.5));
-        const amp = Math.min(RIPPLE_CONFIG.moveMaxStrength, RIPPLE_CONFIG.moveBaseStrength + len * RIPPLE_CONFIG.moveSensitivity);
+        const config = getConfig();
+        const amp = Math.min(config.moveMaxStrength, config.moveBaseStrength + len * config.moveSensitivity);
         for (let s = 1; s <= steps; s++)
           drop(
             lastPtr.x + (dx * s) / steps,
             lastPtr.y + (dy * s) / steps,
-            RIPPLE_CONFIG.moveRadius,
+            config.moveRadius,
             amp / Math.max(1, steps / 3),
           );
       }
@@ -369,7 +389,8 @@ export function RippleTank({
     const onDown = (e: PointerEvent) => {
       if (isReduced() || !visible) return;
       const c = cellAt(e);
-      if (c) drop(c.x, c.y, RIPPLE_CONFIG.clickRadius, RIPPLE_CONFIG.clickStrength);
+      const tap = getTapConfig(e);
+      if (c) drop(c.x, c.y, tap.clickRadius, tap.clickStrength);
     };
 
     const syncMotion = () => {
@@ -385,7 +406,8 @@ export function RippleTank({
       }
     };
     resize();
-    if (!isReduced()) drop(W * 0.72, H * 0.53, RIPPLE_CONFIG.clickRadius, RIPPLE_CONFIG.initialStrength);
+    const initial = getConfig();
+    if (!isReduced()) drop(W * 0.72, H * 0.53, initial.clickRadius, initial.initialStrength);
     draw();
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
