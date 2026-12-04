@@ -1,4 +1,5 @@
 {
+  // This root config groups the browser app and Vite config for the tsc -b build.
   "files": [],
   "references": [
     { "path": "./tsconfig.app.json" },

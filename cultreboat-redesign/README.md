@@ -1,5 +1,45 @@
 # Cultre Boat — Website Redesign Assignment
 
+This React, TypeScript, and Vite site has two routes, Home (`/`) and Design (`/design`). Both pages share the navigation, footer, and interactive water background.
+
+## Where to make changes
+
+| Change | File | What to edit |
+| --- | --- | --- |
+| Homepage headline, services, or studio intro | [Home.tsx](src/pages/Home.tsx) | Edit the section markup or the `services` array. |
+| Design page introduction | [Design.tsx](src/pages/Design.tsx) | Edit the heading and description. The page uses the shared gallery. |
+| Portfolio projects, categories, and crops | [ProjectGallery.tsx](src/components/ProjectGallery.tsx) | Edit `projects`. The first four entries appear on Home. Categories become filter buttons on Design. |
+| Wordmark and navigation links | [Navigation.tsx](src/components/Navigation.tsx) | Edit the header links and labels. The footer wordmark lives in `App.tsx`. |
+| Contact details, social links, or water colors | [App.tsx](src/App.tsx) | Edit the shared footer and the `water` palette. |
+| Typography, spacing, breakpoints, or cursor | [index.css](src/index.css) | Edit the font declarations, `:root` variables, component rules, or media queries. |
+| Ripple strength, speed, or rain timing | [ripple-tank.tsx](src/components/ripple-tank.tsx) | Edit `DESKTOP_RIPPLE_CONFIG` or `MOBILE_RIPPLE_CONFIG`. |
+| Page and sailboat animation | [usePageMotion.ts](src/components/usePageMotion.ts) | Change the GSAP duration, easing, or ScrollTrigger settings. |
+
+## How the app fits together
+
+[index.html](index.html) supplies the root element, metadata, and favicon. [main.tsx](src/main.tsx) mounts React, loads the live stylesheet, and starts [router.tsx](src/router.tsx). The router renders [App.tsx](src/App.tsx) around either page. The page changes inside its `Outlet`, so the background simulation can continue across navigation.
+
+[App.css](src/App.css), [base.css](src/styles/base.css), and [variables.css](src/styles/variables.css) are retained styles from earlier versions. The live stylesheet is [index.css](src/index.css). The [demo entry point](src/components/demo.tsx) re-exports the current Ripple Tank. The SVGs in [public](public/) and the React and Vite logo SVGs in [assets](src/assets/) are starter assets.
+
+### Images and fonts
+
+- [boat.png](src/assets/boat.png) supplies the Home sailboat. [boat-cursor.png](src/assets/boat-cursor.png) is the resized boat used for the cursor and favicon. Update the cursor hotspot in `index.css` if you change its dimensions.
+- [work](src/assets/work/) contains portfolio imagery and three behind-the-scenes photos for Home. `hero.png` is a retained starter image.
+- [fonts](src/assets/fonts/) contains the self-hosted Bricolage Grotesque and Instrument Serif files and their OFL license texts. Their CSS declarations live at the top of `index.css`.
+
+### Tooling
+
+- [package.json](package.json) lists npm scripts and dependencies. [package-lock.json](package-lock.json) records the resolved dependency tree and is updated by npm.
+- [vite.config.ts](vite.config.ts) controls the React plugin, asset base URL, and build output. [tsconfig.json](tsconfig.json) groups the browser and Node configs used by the build.
+- [.oxlintrc.json](.oxlintrc.json) configures lint rules. [.gitignore](.gitignore) excludes local dependencies, build output, and editor files.
+
+Run `npm run dev` to work locally, `npm run build` to type-check and bundle the site, and `npm run lint` to check code quality. Use `npm run preview` to serve the production build locally.
+
+Start with the [interview walkthrough](INTERVIEW_PREP.md) for the current implementation and practice edits.
+
+<details>
+<summary>Original assignment notes from an earlier version</summary>
+
 ## Project Overview
 Redesign of two pages for Cultre Boat (https://www.cultreboat.com/), a creative studio specializing in brand strategy, PR, social media, and digital creation.
 
@@ -109,3 +149,5 @@ To deploy manually:
 - Add a blog/press section for thought leadership content
 - Implement full CSS animation system with Framer Motion for the final version
 - Add internationalization (i18n) for multiple language support
+
+</details>

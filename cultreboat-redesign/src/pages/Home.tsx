@@ -3,21 +3,26 @@ import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import boat from '../assets/boat.png'
 import studio from '../assets/work/studio.webp'
+import studioStyling from '../assets/work/studio-styling.webp'
+import studioLocation from '../assets/work/studio-location.webp'
 import ProjectGallery from '../components/ProjectGallery'
 import { usePageMotion } from '../components/usePageMotion'
 
+// Edit the service cards here. An optional link makes the service title navigable.
 const services = [
   { title: 'Design', description: 'Brand strategy, visual identity, art direction, print and digital design.', link: '/design' },
   { title: 'Social', description: 'Content strategy, photography, styling and social media management.' },
   { title: 'PR', description: 'Editorial strategy, media placements, talent sourcing and collaborations.' },
 ]
 
+// Home assembles the hero, selected portfolio work, services, and studio introduction.
 export default function Home() {
   const root = useRef<HTMLDivElement>(null)
   usePageMotion(root)
 
   return (
     <div ref={root}>
+      {/* Edit the main headline, CTA, and decorative sailboat here. The data attributes opt into GSAP. */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="shell hero-inner">
           <div className="hero-top eyebrow"><span><i className="signal" /> Independent creative studio</span><span className="hero-location">New Delhi, India</span></div>
@@ -30,7 +35,7 @@ export default function Home() {
               <p data-enter>Brand strategy and digital creation for brands with a story to tell.</p>
               <div data-enter><Link className="pill pill-pink" to="/design">Explore our work <ArrowUpRight size={20} /></Link></div>
             </div>
-            <div className="hero-illustration" aria-hidden="true">
+            <div className="hero-illustration" aria-hidden="true" data-enter>
               <div className="boat-orbit">
                 <div className="orbit-middle" />
                 <div className="orbit-inner" />
@@ -51,6 +56,7 @@ export default function Home() {
             <div><p className="eyebrow"><span className="signal" /> The portfolio</p><h2>Selected <em>work.</em></h2></div>
             <Link className="pill pill-outline" to="/design">View all work <ArrowUpRight size={19} /></Link>
           </div>
+          {/* Featured mode uses the first four projects from the shared gallery. */}
           <ProjectGallery featured />
         </div>
       </section>
@@ -67,9 +73,20 @@ export default function Home() {
           </div>
         </div>
       </section>
+      {/* Edit the studio photos and copy here. Keep the id in sync with the header link. */}
       <section className="section-pad light-water" id="studio">
         <div className="shell studio-inner">
-          <img src={studio} alt="Cultre Boat team on set during a fashion shoot" fetchPriority="low" decoding="async" />
+          <div className="studio-photos">
+            <div className="studio-photo studio-photo-wide" data-image-reveal>
+              <img src={studio} alt="Cultre Boat team on set during a fashion shoot" loading="lazy" decoding="async" />
+            </div>
+            <div className="studio-photo" data-image-reveal>
+              <img src={studioStyling} alt="A stylist adjusting a model’s outfit during a studio shoot" loading="lazy" decoding="async" />
+            </div>
+            <div className="studio-photo" data-image-reveal>
+              <img src={studioLocation} alt="A crew member holding a light on an outdoor shoot" loading="lazy" decoding="async" />
+            </div>
+          </div>
           <div className="studio-copy" data-reveal>
             <p className="eyebrow"><span className="signal" /> The studio</p>
             <h2>Good stories <em>start here.</em></h2>

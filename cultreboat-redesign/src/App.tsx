@@ -4,12 +4,15 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import Navigation from './components/Navigation'
 import RippleTank from './components/ripple-tank'
 
+// Shared contact address and water colors for both pages. The palette runs from deep water to highlight.
 const email = 'sanya@cultreboat.com'
 const water: [string, string, string, string] = ['#1528a0', '#233bc2', '#5d74ee', '#b7c7ff']
 
+// The shared layout owns the navigation, persistent water canvas, and contact footer.
 export default function App() {
   const { pathname, hash } = useLocation()
 
+  // Set the document title and handle deep links such as /#studio after the route renders.
   useLayoutEffect(() => {
     document.title = pathname === '/design' ? 'Design | Cultre Boat' : 'Cultre Boat — Creative Studio, New Delhi'
     if (hash) {
@@ -21,10 +24,13 @@ export default function App() {
 
   return (
     <div className="site-layout">
+      {/* Keep the canvas outside the Outlet so the same simulation survives route changes. */}
       <RippleTank colors={water} className="site-water" />
       <a className="skip-link" href="#main">Skip to content</a>
       <Navigation />
+      {/* React Router renders Home or Design here. The skip link targets this element. */}
       <main id="main" tabIndex={-1}><Outlet /></main>
+      {/* Update the contact copy and social URLs here. The header links to this section. */}
       <footer id="contact" className="site-footer">
         <div className="shell">
           <div className="footer-main">

@@ -3,6 +3,7 @@ import { ArrowDown } from 'lucide-react'
 import ProjectGallery from '../components/ProjectGallery'
 import { usePageMotion } from '../components/usePageMotion'
 
+// Design owns the portfolio introduction. ProjectGallery owns the filters, card data, and previews.
 export default function Design() {
   const root = useRef<HTMLDivElement>(null)
   usePageMotion(root)
@@ -21,6 +22,7 @@ export default function Design() {
           </div>
         </div>
       </section>
+      {/* The intro CTA jumps here. ProjectGallery renders its full list when featured is omitted. */}
       <section className="design-work section-pad light-water" id="design-work" aria-labelledby="design-work-title">
         <div className="shell">
           <h2 className="visually-hidden" id="design-work-title">Design projects</h2>

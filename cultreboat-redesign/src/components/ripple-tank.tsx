@@ -28,6 +28,7 @@ const DEFAULT_COLORS: NonNullable<Props["colors"]> = [
   "#05070b", "#0f1724", "#2a3a52", "#cfe0ff",
 ];
 
+// WebGL fills the canvas with one triangle. The fragment shader shades each pixel from nearby water heights.
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const FRAG = `
@@ -67,6 +68,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
+// Tune the water here. Radius uses grid cells, rain timing uses milliseconds, and lower damping fades waves faster.
 const DESKTOP_RIPPLE_CONFIG = {
   damping: 0.975,
   waveSpeed: 0.3,
@@ -87,6 +89,7 @@ const DESKTOP_RIPPLE_CONFIG = {
   initialStrength: 0.6,
 };
 
+// Override the desktop defaults for small or coarse-pointer layouts. Touch taps use these settings on hybrid devices too.
 const MOBILE_RIPPLE_CONFIG = {
   ...DESKTOP_RIPPLE_CONFIG,
   damping: 0.968,
@@ -127,6 +130,7 @@ export function RippleTank({
     const getConfig = () => mobile.matches ? MOBILE_RIPPLE_CONFIG : DESKTOP_RIPPLE_CONFIG;
     const getTapConfig = (event: PointerEvent) =>
       event.pointerType === "touch" ? MOBILE_RIPPLE_CONFIG : getConfig();
+    // Keep tap feedback available when WebGL cannot start or the shader fails to link.
     const fallback = () => {
       const rings = new Set<HTMLElement>();
       const onTap = (event: PointerEvent) => {
@@ -216,6 +220,7 @@ export function RippleTank({
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.uniform1i(u("uH"), 0);
 
+    // Coarser simulation cells and a lower canvas resolution reduce the work on touch-first devices.
     const coarse = !matchMedia("(hover: hover) and (pointer: fine)").matches;
     const scale = Math.min(devicePixelRatio, coarse ? 0.75 : 1);
     const cellSize = coarse ? 7 : 5;
@@ -231,6 +236,7 @@ export function RippleTank({
       lastFrame = 0;
     let lastPtr: { x: number; y: number } | null = null;
 
+    // Size the canvas and simulation separately. Reset the height buffers only when grid dimensions change.
     const resize = () => {
       const cw = canvas.clientWidth,
         ch = canvas.clientHeight;
@@ -293,6 +299,7 @@ export function RippleTank({
       cur = t;
     };
 
+    // Pack each height into two bytes, then upload the grid as a texture for the fragment shader.
     const draw = () => {
       for (let i = 0; i < cur.length; i++) {
         const q = Math.round(
@@ -317,6 +324,7 @@ export function RippleTank({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
+    // Limit drawing frequency, add ambient rain, and advance the physics at a fixed time step.
     const loop = (now: number) => {
       if (!visible || document.hidden || isReduced()) {
         raf = 0;
@@ -354,6 +362,7 @@ export function RippleTank({
       }
     };
 
+    // Translate viewport coordinates into simulation cells. The shared background stays fixed during scrolling.
     const cellAt = (e: PointerEvent) => {
       const r = host.getBoundingClientRect();
       const x = e.clientX - r.left,
@@ -386,6 +395,7 @@ export function RippleTank({
       }
       lastPtr = c;
     };
+    // A click or tap creates one ripple. Touch movement is skipped so scrolling stays natural.
     const onDown = (e: PointerEvent) => {
       if (isReduced() || !visible) return;
       const c = cellAt(e);
@@ -393,6 +403,7 @@ export function RippleTank({
       if (c) drop(c.x, c.y, tap.clickRadius, tap.clickStrength);
     };
 
+    // If reduced motion becomes active, stop the loop and redraw still water immediately.
     const syncMotion = () => {
       if (isReduced()) {
         cancelAnimationFrame(raf);
@@ -409,6 +420,7 @@ export function RippleTank({
     const initial = getConfig();
     if (!isReduced()) drop(W * 0.72, H * 0.53, initial.clickRadius, initial.initialStrength);
     draw();
+    // Observe visibility and size so the simulation can pause and adapt to viewport changes.
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       wake();
@@ -424,6 +436,7 @@ export function RippleTank({
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
     wake();
+    // Release the animation, input listeners, and GPU resources when the effect is cleaned up.
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;

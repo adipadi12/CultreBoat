@@ -3,6 +3,7 @@ import App from './App'
 import Home from './pages/Home'
 import Design from './pages/Design'
 
+// Register page URLs here. App wraps both routes, and the index route renders at /.
 const router = createBrowserRouter([
   {
     path: '/',

@@ -1,5 +1,7 @@
 # Cultre Boat Redesign — Autonomous Loop Summary
 
+> These notes describe an earlier version of the project. See the [current code map](README.md#where-to-make-changes) and [interview walkthrough](INTERVIEW_PREP.md#walkthrough-of-the-current-site).
+
 ## Loop Status: STOPPED
 
 The autonomous loop was initiated to monitor the Cultre Boat redesign assignment completion. The loop has been stopped because all work is finished.
