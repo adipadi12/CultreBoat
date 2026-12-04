@@ -1,14 +1,50 @@
-import './index.css'
-import { Outlet } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { ArrowUpRight, Sailboat } from 'lucide-react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import Navigation from './components/Navigation'
+import RippleTank from './components/ripple-tank'
 
-function App() {
+const email = 'sanya@cultreboat.com'
+const water: [string, string, string, string] = ['#1528a0', '#233bc2', '#5d74ee', '#b7c7ff']
+
+export default function App() {
+  const { pathname, hash } = useLocation()
+
+  useLayoutEffect(() => {
+    document.title = pathname === '/design' ? 'Design | Cultre Boat' : 'Cultre Boat — Creative Studio, New Delhi'
+    if (hash) {
+      document.getElementById(hash.slice(1))?.scrollIntoView()
+    } else {
+      window.scrollTo(0, 0)
+    }
+  }, [pathname, hash])
+
   return (
-    <div className="app">
-      <main className="main-content">
-        <Outlet />
-      </main>
+    <div className="site-layout">
+      <RippleTank colors={water} className="site-water" />
+      <a className="skip-link" href="#main">Skip to content</a>
+      <Navigation />
+      <main id="main" tabIndex={-1}><Outlet /></main>
+      <footer id="contact" className="site-footer">
+        <div className="shell">
+          <div className="footer-main">
+            <div>
+              <p className="eyebrow"><span className="signal" /> Get in touch</p>
+              <h2>Have a story <em>to tell?</em></h2>
+            </div>
+            <a className="pill pill-pink" href={`mailto:${email}`}>Start a conversation <ArrowUpRight size={20} /></a>
+          </div>
+          <div className="footer-bottom">
+            <Link to="/" className="wordmark" aria-label="Cultre Boat home"><Sailboat aria-hidden="true" /> cultre<span>boat</span></Link>
+            <span>New Delhi, India</span>
+            <a href={`mailto:${email}`}>{email}</a>
+            <div className="social-links">
+              <a href="https://www.instagram.com/cultreboat/">Instagram <ArrowUpRight size={13} /></a>
+              <a href="https://www.linkedin.com/company/cultre-boat/">LinkedIn <ArrowUpRight size={13} /></a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
-
-export default App

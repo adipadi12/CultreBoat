@@ -18,13 +18,15 @@ type Props = {
   light?: boolean;
   /** Idle raindrops. */
   rain?: boolean;
-  /** Whether to enable pointer interactions (overrides OS reduce-motion preference). */
+  /** Display still water. Defaults to the OS reduced-motion preference. */
   reduced?: boolean;
   className?: string;
   children?: ReactNode;
 };
 
-const CELL = 5; // CSS px per simulation cell
+const DEFAULT_COLORS: NonNullable<Props["colors"]> = [
+  "#05070b", "#0f1724", "#2a3a52", "#cfe0ff",
+];
 
 const VERT = `attribute vec2 p; varying vec2 v; void main(){ v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -64,7 +66,7 @@ void main() {
   col *= 1.0 - uLight * clamp(-c * 0.18, 0.0, 0.18);
 
   // Vignette and dither.
-  col *= mix(1.0, smoothstep(1.4, 0.3, length((v - 0.5) * vec2(a * 0.8, 1.0))), 0.6);
+  col *= 1.0 - 0.6 * smoothstep(0.3, 1.4, length((v - 0.5) * vec2(a * 0.8, 1.0)));
   col += (fract(sin(dot(v * uRes, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0 * 2.0;
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -79,10 +81,10 @@ const rgb = (hex: string) => {
 };
 
 export function RippleTank({
-  colors = ["#05070b", "#0f1724", "#2a3a52", "#cfe0ff"],
+  colors = DEFAULT_COLORS,
   light = false,
   rain = true,
-  reduced = false,
+  reduced,
   className = "",
   children,
 }: Props) {
@@ -91,10 +93,39 @@ export function RippleTank({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const isReduced = () => reduced ?? motion.matches;
+    const fallback = () => {
+      const rings = new Set<HTMLElement>();
+      const onTap = (event: PointerEvent) => {
+        if (isReduced()) return;
+        const rect = host.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        if (x < 0 || x > rect.width || y < 0 || y > rect.height) return;
+        const ring = document.createElement("span");
+        ring.setAttribute("aria-hidden", "true");
+        ring.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:45px;height:45px;border:1px solid ${colors[3]};border-radius:50%;pointer-events:none`;
+        rings.add(ring);
+        host.prepend(ring);
+        ring.animate([
+          { transform: "translate(-50%, -50%) scale(.1)", opacity: 0.9 },
+          { transform: "translate(-50%, -50%) scale(6)", opacity: 0 },
+        ], { duration: 950, easing: "ease-out" }).onfinish = () => {
+          rings.delete(ring);
+          ring.remove();
+        };
+      };
+      window.addEventListener("pointerdown", onTap, { passive: true });
+      return () => {
+        window.removeEventListener("pointerdown", onTap);
+        rings.forEach((ring) => ring.remove());
+      };
+    };
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText =
-      "position:absolute;inset:0;width:100%;height:100%;display:block";
+      "position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none";
     host.prepend(canvas);
     const gl = canvas.getContext("webgl", {
       antialias: false,
@@ -102,7 +133,7 @@ export function RippleTank({
     });
     if (!gl) {
       canvas.remove();
-      return;
+      return fallback();
     }
 
     const sh = (type: number, src: string) => {
@@ -117,8 +148,13 @@ export function RippleTank({
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
-      return () => canvas.remove();
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.deleteProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      canvas.remove();
+      return fallback();
+    }
     gl.useProgram(prog);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -146,12 +182,9 @@ export function RippleTank({
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     gl.uniform1i(u("uH"), 0);
 
-    // Use the prop if provided, otherwise fall back to OS preference
-    // default prop is false, so pointer events enabled by default
-    const userReduced = reduced;
     const coarse = !matchMedia("(hover: hover) and (pointer: fine)").matches;
     const scale = Math.min(devicePixelRatio, coarse ? 0.75 : 1);
-    // If reduced is explicitly set, use that; otherwise use OS preference
+    const cellSize = coarse ? 7 : 5;
     let W = 0,
       H = 0;
     let cur = new Float32Array(0),
@@ -160,7 +193,8 @@ export function RippleTank({
     let raf = 0,
       visible = true,
       lastRain = 0,
-      lastStep = 0;
+      lastStep = 0,
+      lastFrame = 0;
     let lastPtr: { x: number; y: number } | null = null;
 
     const resize = () => {
@@ -173,8 +207,8 @@ export function RippleTank({
         canvas.height = h;
         gl.viewport(0, 0, w, h);
       }
-      const nw = Math.max(8, Math.ceil(cw / CELL)),
-        nh = Math.max(8, Math.ceil(ch / CELL));
+      const nw = Math.max(8, Math.ceil(cw / cellSize)),
+        nh = Math.max(8, Math.ceil(ch / cellSize));
       if (nw !== W || nh !== H) {
         W = nw;
         H = nh;
@@ -250,12 +284,13 @@ export function RippleTank({
     };
 
     const loop = (now: number) => {
-      if (!visible || document.hidden) {
+      if (!visible || document.hidden || isReduced()) {
         raf = 0;
         return;
       }
       raf = requestAnimationFrame(loop);
-      resize();
+      if (now - lastFrame < (coarse ? 30 : 14)) return;
+      lastFrame = now;
       if (rain && now - lastRain > 650 + Math.random() * 900) {
         lastRain = now;
         drop(
@@ -277,8 +312,9 @@ export function RippleTank({
       draw();
     };
     const wake = () => {
-      if (!reduced && !raf && visible && !document.hidden) {
+      if (!isReduced() && !raf && visible && !document.hidden) {
         lastStep = 0;
+        lastFrame = 0;
         raf = requestAnimationFrame(loop);
       }
     };
@@ -288,10 +324,11 @@ export function RippleTank({
       const x = e.clientX - r.left,
         y = e.clientY - r.top;
       if (x < 0 || y < 0 || x > r.width || y > r.height) return null;
-      return { x: x / CELL, y: y / CELL };
+      return { x: x / cellSize, y: y / cellSize };
     };
     // A wake along the pointer's path, stronger the faster you move.
     const onMove = (e: PointerEvent) => {
+      if (isReduced() || !visible || e.pointerType === "touch") return;
       const c = cellAt(e);
       if (!c) {
         lastPtr = null;
@@ -314,20 +351,25 @@ export function RippleTank({
       lastPtr = c;
     };
     const onDown = (e: PointerEvent) => {
+      if (isReduced() || !visible) return;
       const c = cellAt(e);
       if (c) drop(c.x, c.y, 2.6, 2.2);
     };
 
+    const syncMotion = () => {
+      if (isReduced()) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        lastPtr = null;
+        cur.fill(0);
+        prev.fill(0);
+        draw();
+      } else {
+        wake();
+      }
+    };
     resize();
-    if (reduced) {
-      // One still frame: a few rings, already spread.
-      drop(W * 0.3, H * 0.4, 2.6, 2.2);
-      drop(W * 0.68, H * 0.62, 2.6, 2.2);
-      drop(W * 0.55, H * 0.25, 1.6, 1);
-      for (let i = 0; i < 150; i++) step();
-    } else {
-      drop(W * 0.42, H * 0.46, 2.6, 2.2);
-    }
+    if (!isReduced()) drop(W * 0.72, H * 0.53, 2.6, 2.2);
     draw();
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -336,20 +378,20 @@ export function RippleTank({
     io.observe(host);
     const ro = new ResizeObserver(() => {
       resize();
-      if (reduced) draw();
+      draw();
     });
     ro.observe(host);
     document.addEventListener("visibilitychange", wake);
-    if (!userReduced) {
-      wake();
-      window.addEventListener("pointermove", onMove, { passive: true });
-      window.addEventListener("pointerdown", onDown, { passive: true });
-    }
+    motion.addEventListener("change", syncMotion);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    wake();
     return () => {
       cancelAnimationFrame(raf);
       raf = 0;
       io.disconnect();
       ro.disconnect();
+      motion.removeEventListener("change", syncMotion);
       document.removeEventListener("visibilitychange", wake);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
@@ -361,15 +403,15 @@ export function RippleTank({
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
-  }, [colors, light, rain]);
+  }, [colors, light, rain, reduced]);
 
   return (
     <div
       ref={hostRef}
-      className={`relative isolate overflow-hidden ${className}`}
-      style={{ background: `linear-gradient(${colors[1]}, ${colors[0]})` }}
+      className={`ripple-tank ${className}`}
+      style={{ backgroundImage: `linear-gradient(${colors[2]}42 1px, transparent 1px), linear-gradient(90deg, ${colors[2]}42 1px, transparent 1px), linear-gradient(${colors[1]}, ${colors[0]})` }}
     >
-      {children && <div className="relative z-[1] h-full">{children}</div>}
+      {children && <div className="ripple-tank-content">{children}</div>}
     </div>
   );
 }
