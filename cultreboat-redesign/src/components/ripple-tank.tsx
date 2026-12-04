@@ -51,12 +51,8 @@ void main() {
   float lap = h(q + vec2(uTex.x, 0.0)) + h(q - vec2(uTex.x, 0.0)) + h(q + vec2(0.0, uTex.y)) + h(q - vec2(0.0, uTex.y)) - 4.0 * c;
   vec3 n = normalize(vec3(-dx * 3.0, -dy * 3.0, 1.0));
 
-  // The floor, seen through the surface: a tile grid displaced by the slope.
-  vec2 f = (q + n.xy * 0.035) * vec2(a, 1.0) * 9.0;
-  vec2 g = abs(fract(f) - 0.5);
-  float line = smoothstep(0.47, 0.5, max(g.x, g.y));
+  // Base water color
   vec3 col = mix(uDeep, uShallow, 0.35 + 0.35 * v.y);
-  col = mix(col, uLine, line * 0.55);
 
   // Light focuses where the surface curves inward, and a highlight sits on each crest.
   float focus = clamp(-lap * 14.0, -0.6, 1.0);
@@ -70,6 +66,26 @@ void main() {
   col += (fract(sin(dot(v * uRes, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0 * 2.0;
   gl_FragColor = vec4(col, 1.0);
 }`;
+
+const RIPPLE_CONFIG = {
+  damping: 0.975,
+  waveSpeed: 0.3,
+
+  clickRadius: 2.6,
+  clickStrength: 0.6,
+
+  moveRadius: 1.6,
+  moveMaxStrength: 0.12,
+  moveBaseStrength: 0.02,
+  moveSensitivity: 0.008,
+
+  rainStrength: 0.15,
+  rainRadius: 1.3,
+  rainInterval: 2000,
+  rainRandomInterval: 1500,
+
+  initialStrength: 0.6,
+};
 
 const rgb = (hex: string) => {
   const n = parseInt(hex.replace("#", ""), 16);
@@ -251,7 +267,7 @@ export function RippleTank({
               cur[i + W + 1] -
               20 * cur[i]) /
             6;
-          prev[i] = (2 * cur[i] - prev[i] + 0.3 * lap) * 0.993;
+          prev[i] = (2 * cur[i] - prev[i] + RIPPLE_CONFIG.waveSpeed * lap) * RIPPLE_CONFIG.damping;
         }
       }
       const t = prev;
@@ -291,13 +307,13 @@ export function RippleTank({
       raf = requestAnimationFrame(loop);
       if (now - lastFrame < (coarse ? 30 : 14)) return;
       lastFrame = now;
-      if (rain && now - lastRain > 650 + Math.random() * 900) {
+      if (rain && now - lastRain > RIPPLE_CONFIG.rainInterval + Math.random() * RIPPLE_CONFIG.rainRandomInterval) {
         lastRain = now;
         drop(
           2 + Math.random() * (W - 4),
           2 + Math.random() * (H - 4),
-          1.3,
-          0.55,
+          RIPPLE_CONFIG.rainRadius,
+          RIPPLE_CONFIG.rainStrength,
         );
       }
       // A fixed step rate, so the waves travel at the same speed on any display.
@@ -339,12 +355,12 @@ export function RippleTank({
           dy = c.y - lastPtr.y,
           len = Math.hypot(dx, dy);
         const steps = Math.min(12, Math.ceil(len / 1.5));
-        const amp = Math.min(0.32, 0.05 + len * 0.02);
+        const amp = Math.min(RIPPLE_CONFIG.moveMaxStrength, RIPPLE_CONFIG.moveBaseStrength + len * RIPPLE_CONFIG.moveSensitivity);
         for (let s = 1; s <= steps; s++)
           drop(
             lastPtr.x + (dx * s) / steps,
             lastPtr.y + (dy * s) / steps,
-            1.6,
+            RIPPLE_CONFIG.moveRadius,
             amp / Math.max(1, steps / 3),
           );
       }
@@ -353,7 +369,7 @@ export function RippleTank({
     const onDown = (e: PointerEvent) => {
       if (isReduced() || !visible) return;
       const c = cellAt(e);
-      if (c) drop(c.x, c.y, 2.6, 2.2);
+      if (c) drop(c.x, c.y, RIPPLE_CONFIG.clickRadius, RIPPLE_CONFIG.clickStrength);
     };
 
     const syncMotion = () => {
@@ -369,7 +385,7 @@ export function RippleTank({
       }
     };
     resize();
-    if (!isReduced()) drop(W * 0.72, H * 0.53, 2.6, 2.2);
+    if (!isReduced()) drop(W * 0.72, H * 0.53, RIPPLE_CONFIG.clickRadius, RIPPLE_CONFIG.initialStrength);
     draw();
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
