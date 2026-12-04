@@ -72,17 +72,17 @@ const RIPPLE_CONFIG = {
   waveSpeed: 0.3,
 
   clickRadius: 2.6,
-  clickStrength: 0.6,
+  clickStrength: 0.9,
 
   moveRadius: 1.6,
   moveMaxStrength: 0.12,
-  moveBaseStrength: 0.02,
+  moveBaseStrength: 0.04,
   moveSensitivity: 0.008,
 
-  rainStrength: 0.15,
+  rainStrength: 0.50,
   rainRadius: 1.3,
-  rainInterval: 2000,
-  rainRandomInterval: 1500,
+  rainInterval: 500,
+  rainRandomInterval: 500,
 
   initialStrength: 0.6,
 };
