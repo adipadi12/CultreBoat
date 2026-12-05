@@ -43,8 +43,6 @@ Run `npm run dev` to work locally, `npm run build` to type-check and bundle the 
 - Implement full CSS animation system with Framer Motion for the final version
 - Add internationalization (i18n) for multiple language support
 
-Start with the [interview walkthrough](INTERVIEW_PREP.md) for the current implementation and practice edits.
-
 <details>
 <summary>Original assignment notes from an earlier version</summary>
 
