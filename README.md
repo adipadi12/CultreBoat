@@ -35,6 +35,14 @@ This React, TypeScript, and Vite site has two routes, Home (`/`) and Design (`/d
 
 Run `npm run dev` to work locally, `npm run build` to type-check and bundle the site, and `npm run lint` to check code quality. Use `npm run preview` to serve the production build locally.
 
+## What I'd Improve With More Time
+- Integrate actual project photography from Cultre Boat's portfolio
+- Add a functioning contact form with backend integration
+- Implement micro-interactions (button hover ripples, staggered entrance animations)
+- Add a blog/press section for thought leadership content
+- Implement full CSS animation system with Framer Motion for the final version
+- Add internationalization (i18n) for multiple language support
+
 Start with the [interview walkthrough](INTERVIEW_PREP.md) for the current implementation and practice edits.
 
 <details>
@@ -134,20 +142,5 @@ To deploy manually:
 2. `git remote add origin git@github.com:<username>/cultreboat-redesign.git`
 3. `git push -u origin main`
 4. Deploy via Vercel/Netlify from the GitHub repo
-
-## Five Realistic Live Coding Changes an Interviewer Might Ask
-1. **Change the primary brand colour** from `#1e293b` to `#0f172a` and explain the cascade effect
-2. **Add a new service** to the Services grid and ensure responsive behaviour at all breakpoints
-3. **Make the navigation sticky** — add `position: fixed` and explain the z-index and backdrop blur considerations
-4. **Add a dark mode** stylesheet toggle and explain the `prefers-color-scheme` media query
-5. **Implement image lazy loading** with `loading="lazy"` and `srcset` for responsive image sizes
-
-## What I'd Improve With More Time
-- Integrate actual project photography from Cultre Boat's portfolio
-- Add a functioning contact form with backend integration
-- Implement micro-interactions (button hover ripples, staggered entrance animations)
-- Add a blog/press section for thought leadership content
-- Implement full CSS animation system with Framer Motion for the final version
-- Add internationalization (i18n) for multiple language support
 
 </details>
