@@ -1,5 +1,7 @@
 # Cultre Boat Redesign — Reach Out
 
+> These notes describe an earlier version of the project. See the [current code map](README.md#where-to-make-changes) and [interview walkthrough](INTERVIEW_PREP.md#walkthrough-of-the-current-site).
+
 ## Assignment Complete ✅
 
 All deliverables are finished and verified. You can now:

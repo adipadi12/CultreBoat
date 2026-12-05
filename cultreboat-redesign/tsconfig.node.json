@@ -1,4 +1,5 @@
 {
+  // Type-check Vite configuration with Node types, independently of browser code.
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
     "target": "es2023",

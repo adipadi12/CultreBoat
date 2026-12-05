@@ -1,3 +1,4 @@
+# Keep generated output, logs, and editor files out of version control.
 # Logs
 logs
 *.log

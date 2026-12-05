@@ -1,5 +1,23 @@
 # Cultre Boat Interview Preparation
 
+## Walkthrough of the current site
+
+1. **How do the pages share a layout?** Start at [router.tsx](src/router.tsx). The parent route renders [App.tsx](src/App.tsx), which owns navigation, the footer, and Ripple Tank. React Router swaps the page inside `Outlet` while leaving the water canvas mounted.
+2. **How do the ripples work?** In [ripple-tank.tsx](src/components/ripple-tank.tsx), a click or tap changes the height of nearby cells. The CPU advances a wave equation. The fragment shader reads the resulting height texture to displace the grid and shade the water. Mobile tuning changes the tap and rain behavior. Devices without WebGL get animated tap rings.
+3. **What is GSAP responsible for?** [usePageMotion.ts](src/components/usePageMotion.ts) is used by both pages. `data-enter` marks entrance animations, `data-reveal` marks one-time scroll animations, `data-image-reveal` marks studio photos, and `data-float` marks the sailboat. The gallery also animates cards after filtering and previews as they open. The hook cleans up on route changes. GSAP and Ripple Tank each respect the system reduced-motion setting.
+4. **How are the portfolio and previews wired?** [ProjectGallery.tsx](src/components/ProjectGallery.tsx) derives its filters from project categories. Home takes the first four projects and Design exposes the full list. The native dialog handles modal focus and Escape, and the component restores focus to the opening card when it closes.
+5. **Where does responsiveness live?** [index.css](src/index.css) uses fluid widths and font sizes, then stacks the major layouts and enables the mobile menu at smaller widths. Ripple Tank selects a mobile profile for narrow or coarse-pointer layouts and uses mobile tap settings whenever the event comes from touch.
+
+### Practice edits
+
+- **Feature a different project on Home.** Move its record into the first four positions in `projects`. Check the Home cards and the project order on Design.
+- **Make phone taps stronger.** Change `clickStrength` in `MOBILE_RIPPLE_CONFIG`. Test on a narrow viewport, then compare with a desktop click. Leave reduced motion enabled for one pass to check that the water stays still.
+- **Slow down the sailboat.** Increase the `duration` of the `data-float` animation in `usePageMotion.ts`. The same duration is used for each direction of its motion.
+- **Change the website’s accent color.** Edit `--pink` in `index.css`. The water has a separate palette in `App.tsx`. Check text contrast on the hero and the button after editing.
+
+<details>
+<summary>Interview notes for the earlier implementation</summary>
+
 ## Five Live-Coding Changes an Interviewer Might Ask
 
 ### 1. Change the Primary Brand Colour
@@ -291,3 +309,5 @@ src/
 ---
 
 Good luck with the interview! All the design and technical decisions are documented and explainable. The code is maintainable, the responsive layouts work at all breakpoints, and the design system is consistent and coherent.
+
+</details>
