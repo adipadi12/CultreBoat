@@ -20,6 +20,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Yorkela;
+  src: url('./assets/fonts/YorkelaDemo-Black.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* Edit the shared colors, font stacks, and side gutters here. */
 :root {
   font-family: Bricolage, Arial, sans-serif;
@@ -37,6 +43,7 @@
   --mono: ui-monospace, 'Courier New', monospace;
   --serif: Instrument, Georgia, serif;
   --goodtext: Rochette, Arial, sans-serif;
+  --lametext: Yorkela, Arial, serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -71,7 +78,7 @@ em { font-family: var(--serif); font-weight: 400; }
   display: flex;
   align-items: center;
   gap: 9px;
-  font: 600 0.72rem/1.35 var(--mono);
+  font: 600 .72rem/1.35 var(--lametext);
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
