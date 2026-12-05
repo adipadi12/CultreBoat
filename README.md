@@ -1,4 +1,6 @@
 # Cultre Boat — Website Redesign Assignment
+<img width="800" height="450" alt="cultreboat" src="https://github.com/user-attachments/assets/b8b70f5b-3c98-4958-8d13-02394657adb0" />
+
 
 This React, TypeScript, and Vite site has two routes, Home (`/`) and Design (`/design`). Both pages share the navigation, footer, and interactive water background.
 
